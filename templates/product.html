@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+{% block title %}{{ p.name }} — Simple Shop{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-4">
+  <ol class="breadcrumb small mb-0">
+    <li class="breadcrumb-item"><a href="{{ url_for('home') }}">Home</a></li>
+    <li class="breadcrumb-item"><a href="{{ url_for('products', category=p.category_id) }}">{{ p.category.name }}</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ p.name }}</li>
+  </ol>
+</nav>
+
+<div class="row g-4 g-lg-5 align-items-start mb-5">
+  <div class="col-md-6">
+    <div class="detail-image-box position-relative">
+      <img src="{{ product_img(p.image) }}" alt="{{ p.name }}"
+           onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/default.svg') }}'">
+      {% if g.user %}
+        {% set is_saved = p.id in wishlist_ids %}
+        <form method="post" action="{{ url_for('toggle_wishlist', product_id=p.id) }}" class="wish-form detail-wish ajax-wish">{{ csrf_field() }}
+          <button type="submit" class="wish-btn {{ 'saved' if is_saved }}"
+                  title="{{ 'Remove from wishlist' if is_saved else 'Save to wishlist' }}">
+            <i class="bi {{ 'bi-heart-fill' if is_saved else 'bi-heart' }}"></i>
+          </button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="detail-card">
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <span class="cat-badge">{{ p.category.name }}</span>
+        {% if p.stock <= 0 %}
+          <span class="stock-pill stock-out">Out of stock</span>
+        {% elif p.stock <= 5 %}
+          <span class="stock-pill stock-low"><i class="bi bi-exclamation-circle"></i> Only {{ p.stock }} left</span>
+        {% else %}
+          <span class="stock-pill stock-in"><i class="bi bi-check-circle-fill"></i> In stock ({{ p.stock }} available)</span>
+        {% endif %}
+      </div>
+
+      <h1 class="h2 fw-bold mb-2">{{ p.name }}</h1>
+
+      <a href="#reviews" class="d-inline-flex align-items-center gap-2 mb-3 small text-muted text-decoration-none">
+        {% set avg = p.avg_rating() %}
+        <span class="text-warning">
+          {% for s in range(1, 6) %}
+            {% if avg >= s %}<i class="bi bi-star-fill"></i>
+            {% elif avg >= s - 0.5 %}<i class="bi bi-star-half"></i>
+            {% else %}<i class="bi bi-star"></i>{% endif %}
+          {% endfor %}
+        </span>
+        {% if p.reviews %}
+          <span><strong class="text-dark">{{ avg }}</strong> · {{ p.reviews|length }} review{{ '' if p.reviews|length == 1 else 's' }}</span>
+        {% else %}
+          <span>No reviews yet — be the first!</span>
+        {% endif %}
+      </a>
+
+      <div class="detail-price price-num mb-1">{{ p.price|inr }}</div>
+      <p class="small text-muted mb-4">Inclusive of all taxes</p>
+
+      <p class="text-secondary mb-4">{{ p.description }}</p>
+
+      {% if p.stock > 0 %}
+      <form method="post" action="{{ url_for('add_to_cart', product_id=p.id) }}" class="d-flex flex-wrap align-items-center gap-3 mb-4">{{ csrf_field() }}
+        {% set max_q = 10 if p.stock > 10 else p.stock %}
+        <div class="qty-stepper">
+          <button type="button" class="step-btn detail-step" data-step="-1" aria-label="Decrease quantity">−</button>
+          <input class="form-control qty" type="number" name="quantity" value="1" min="1" max="{{ max_q }}" data-max="{{ max_q }}" required>
+          <button type="button" class="step-btn detail-step" data-step="1" aria-label="Increase quantity">+</button>
+        </div>
+        <button class="btn btn-brand btn-lg flex-grow-1">
+          <i class="bi bi-bag-plus"></i> Add to cart
+        </button>
+      </form>
+      {% else %}
+      <div class="mb-4">
+        <button class="btn btn-secondary btn-lg w-100" disabled>Currently Out of Stock</button>
+      </div>
+      {% endif %}
+
+      <ul class="detail-meta-list">
+        <li><i class="bi bi-truck"></i> Fast doorstep delivery across India</li>
+        <li><i class="bi bi-arrow-repeat"></i> Easy 7-day replacement &amp; return policy</li>
+        <li><i class="bi bi-shield-check"></i> Authentic quality guaranteed</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- Customer Reviews Section -->
+<section id="reviews" class="mb-5">
+  <div class="section-head">
+    <div>
+      <h2>Customer Reviews</h2>
+      <p>
+        {% if p.reviews %}
+          Average rating <strong>{{ p.avg_rating() }}/5</strong> across {{ p.reviews|length }} review{{ '' if p.reviews|length == 1 else 's' }}
+        {% else %}
+          Share your experience with this product
+        {% endif %}
+      </p>
+    </div>
+  </div>
+
+  <div class="row g-4 align-items-start">
+    <div class="col-lg-5">
+      <div class="surface-card p-4">
+        <h5 class="fw-bold mb-3">{{ "Update your review" if user_review else "Write a review" }}</h5>
+        {% if g.user %}
+          <form method="post" action="{{ url_for('save_review', product_id=p.id) }}">{{ csrf_field() }}
+            <label class="form-label d-block">Your rating</label>
+            <div class="star-picker mb-3">
+              {% set cur_rating = user_review.rating if user_review else 5 %}
+              {% for star in range(5, 0, -1) %}
+                <input type="radio" name="rating" id="star-{{ star }}" value="{{ star }}" {{ 'checked' if cur_rating == star }} required>
+                <label for="star-{{ star }}" title="{{ star }} star{{ '' if star == 1 else 's' }}"><i class="bi bi-star-fill"></i></label>
+              {% endfor %}
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label" for="comment">Your thoughts</label>
+              <textarea id="comment" name="comment" class="form-control" rows="3" minlength="4" maxlength="600"
+                        placeholder="What did you like or dislike about this product?" required>{{ user_review.comment if user_review }}</textarea>
+            </div>
+            <button class="btn btn-brand w-100">
+              <i class="bi bi-send"></i> {{ "Update review" if user_review else "Submit review" }}
+            </button>
+          </form>
+        {% else %}
+          <p class="small text-muted mb-3">Please log in to share a rating and review for this product.</p>
+          <a class="btn btn-brand w-100" href="{{ url_for('login') }}">Log in to write a review</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-lg-7">
+      <div class="vstack gap-3">
+        {% for r in p.reviews %}
+        <div class="surface-card p-4">
+          <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+            <div>
+              <div class="fw-bold">{{ r.user.name }}</div>
+              <div class="small text-muted">{{ r.created_at.strftime("%d %b %Y") }}</div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <span class="text-warning small">
+                {% for s in range(1, 6) %}<i class="bi {{ 'bi-star-fill' if s <= r.rating else 'bi-star' }}"></i>{% endfor %}
+              </span>
+              {% if g.user and (g.user.id == r.user_id or g.user.is_admin) %}
+                <form method="post" action="{{ url_for('delete_review', review_id=r.id) }}"
+                      onsubmit="return confirm('Delete this review?')">{{ csrf_field() }}
+                  <button class="btn btn-sm btn-ghost-danger py-0 px-2" title="Delete review"><i class="bi bi-trash3"></i></button>
+                </form>
+              {% endif %}
+            </div>
+          </div>
+          <p class="mb-0 text-secondary">{{ r.comment }}</p>
+        </div>
+        {% else %}
+        <div class="empty-state py-4">
+          <div class="empty-icon" style="width:52px;height:52px;font-size:1.3rem;"><i class="bi bi-chat-square-text"></i></div>
+          <h6 class="fw-bold mb-1">No reviews yet</h6>
+          <p class="small text-muted mb-0">Be the first to tell other shoppers what you think.</p>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if related %}
+<section>
+  <div class="section-head">
+    <div>
+      <h2>You May Also Like</h2>
+      <p>More items from our catalog</p>
+    </div>
+    <a class="btn btn-outline-brand btn-sm" href="{{ url_for('products') }}">View all</a>
+  </div>
+  {% with products=related %}
+    {% include "_cards.html" %}
+  {% endwith %}
+</section>
+{% endif %}
+{% endblock %}

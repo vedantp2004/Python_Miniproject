@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Your Cart — Simple Shop{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-4">
+  <div>
+    <h1 class="h2 fw-bold mb-1">Your Shopping Cart</h1>
+    <p class="text-muted mb-0">Review your items before proceeding to checkout</p>
+  </div>
+  {% if cart.items %}
+    <a class="btn btn-sm btn-outline-brand" href="{{ url_for('products') }}">
+      <i class="bi bi-arrow-left"></i> Continue shopping
+    </a>
+  {% endif %}
+</div>
+
+{% if cart.items %}
+<div class="row g-4 align-items-start">
+  <div class="col-lg-8">
+    <div class="surface-card overflow-hidden">
+      {% for i in cart.items %}
+      {% set max_q = 10 if i.product.stock > 10 else i.product.stock %}
+      <div class="p-3 p-md-4 {{ 'border-top' if not loop.first }}">
+        <div class="d-flex flex-column flex-sm-row gap-3 align-items-sm-center">
+          <a href="{{ url_for('product_detail', product_id=i.product.id) }}">
+            <img class="cart-thumb" src="{{ product_img(i.product.image) }}" alt="{{ i.product.name }}"
+                 onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/default.svg') }}'">
+          </a>
+
+          <div class="flex-grow-1 min-w-0">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+              <span class="cat-badge">{{ i.product.category.name }}</span>
+              {% if i.product.stock <= 0 %}
+                <span class="stock-pill stock-out">Out of stock</span>
+              {% elif i.product.stock <= 5 %}
+                <span class="stock-pill stock-low">Only {{ i.product.stock }} left</span>
+              {% endif %}
+            </div>
+            <h5 class="h6 fw-bold mb-1">
+              <a class="text-dark" href="{{ url_for('product_detail', product_id=i.product.id) }}">{{ i.product.name }}</a>
+            </h5>
+            <div class="small text-muted price-num">{{ i.product.price|inr }} each</div>
+          </div>
+
+          <form method="post" action="{{ url_for('change_item', item_id=i.id) }}" class="d-flex flex-wrap align-items-center gap-2">{{ csrf_field() }}
+            <div class="qty-stepper">
+              <button type="button" class="step-btn" data-step="-1" aria-label="Decrease">−</button>
+              <input class="form-control qty" type="number" name="quantity" value="{{ i.quantity }}" min="1" max="{{ max_q if max_q > 0 else 1 }}" data-max="{{ max_q if max_q > 0 else 1 }}">
+              <button type="button" class="step-btn" data-step="1" aria-label="Increase">+</button>
+            </div>
+            <button class="btn btn-sm btn-soft d-none" name="action" value="update">Update</button>
+            <div class="text-end ms-sm-2" style="min-width: 92px;">
+              <div class="fw-bold price-num">{{ (i.product.price * i.quantity)|inr }}</div>
+            </div>
+            <button class="btn btn-sm btn-ghost-danger" name="action" value="remove" title="Remove item" aria-label="Remove {{ i.product.name }}">
+              <i class="bi bi-trash3"></i>
+            </button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="surface-card p-4 summary-sticky">
+      <h5 class="fw-bold mb-3">Order Summary</h5>
+      <div class="d-flex justify-content-between mb-2 small">
+        <span class="text-muted">Items ({{ cart_count }})</span>
+        <span class="fw-semibold price-num">{{ cart.total()|inr }}</span>
+      </div>
+      <div class="d-flex justify-content-between mb-2 small">
+        <span class="text-muted">Delivery</span>
+        <span class="fw-semibold text-success">Free</span>
+      </div>
+      <div class="d-flex justify-content-between mb-3 small">
+        <span class="text-muted">Payment method</span>
+        <span class="fw-semibold">Cash on delivery</span>
+      </div>
+      <hr>
+      <div class="d-flex justify-content-between align-items-baseline mb-4">
+        <span class="fw-bold">Total</span>
+        <span class="fs-4 fw-bold text-dark price-num">{{ cart.total()|inr }}</span>
+      </div>
+      <a class="btn btn-brand btn-lg w-100" href="{{ url_for('checkout') }}">
+        Proceed to checkout <i class="bi bi-arrow-right"></i>
+      </a>
+      <p class="small text-muted text-center mt-3 mb-0">
+        <i class="bi bi-shield-check me-1"></i> Safe &amp; simple checkout
+      </p>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="empty-state">
+  <div class="empty-icon"><i class="bi bi-bag"></i></div>
+  <h4 class="fw-bold mb-1">Your cart is empty</h4>
+  <p class="text-muted mb-4">Looks like you haven't added anything yet. Explore our latest arrivals!</p>
+  <a class="btn btn-brand btn-lg" href="{{ url_for('products') }}">
+    <i class="bi bi-grid"></i> Browse products
+  </a>
+</div>
+{% endif %}
+{% endblock %}

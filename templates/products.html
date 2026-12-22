@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Products — Simple Shop{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-4">
+  <div>
+    <h1 class="h2 fw-bold mb-1">All Products</h1>
+    <p class="text-muted mb-0">Explore our full range of quality essentials</p>
+  </div>
+  <span id="result-count" class="cat-badge">{{ products|length }} product{{ '' if products|length == 1 else 's' }}</span>
+</div>
+
+<div class="filter-panel mb-4">
+  <form class="row g-2 align-items-center">
+    <div class="col-md-5">
+      <div class="search-wrap">
+        <i class="bi bi-search search-icon"></i>
+        <input class="form-control" id="live" name="q" value="{{ search }}" placeholder="Search products by name...">
+      </div>
+    </div>
+    <div class="col-sm-6 col-md-3">
+      <select class="form-select" name="category" aria-label="Filter by category">
+        <option value="">All categories</option>
+        {% for c in categories %}
+          <option value="{{ c.id }}" {% if c.id == category_id %}selected{% endif %}>{{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-sm-6 col-md-2">
+      <select id="sort" class="form-select" aria-label="Sort by price">
+        <option value="0">Sort: Featured</option>
+        <option value="1">Price: Low to high</option>
+        <option value="-1">Price: High to low</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <button class="btn btn-brand w-100"><i class="bi bi-funnel"></i> Filter</button>
+    </div>
+  </form>
+
+  <div class="d-flex flex-wrap gap-2 mt-3 pt-3 border-top">
+    <a class="chip {{ 'active' if not category_id }}" href="{{ url_for('products') }}">All</a>
+    {% for c in categories %}
+      <a class="chip {{ 'active' if c.id == category_id }}" href="{{ url_for('products', category=c.id) }}">{{ c.name }}</a>
+    {% endfor %}
+    {% if search or category_id %}
+      <a class="chip ms-auto text-danger border-danger-subtle" href="{{ url_for('products') }}">
+        <i class="bi bi-x-lg"></i> Clear
+      </a>
+    {% endif %}
+  </div>
+</div>
+
+{% include "_cards.html" %}
+{% endblock %}

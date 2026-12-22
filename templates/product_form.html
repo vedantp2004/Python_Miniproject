@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}{{ "Edit product" if p else "Add product" }} — Simple Shop{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-4">
+  <div>
+    <h1 class="h2 fw-bold mb-1">{{ "Edit Product" if p else "Add New Product" }}</h1>
+    <p class="text-muted mb-0">Upload a product image or paste a URL, and manage stock quantity</p>
+  </div>
+  <a class="btn btn-sm btn-outline-brand" href="{{ url_for('admin') }}">
+    <i class="bi bi-arrow-left"></i> Back to Admin
+  </a>
+</div>
+
+<div class="row g-4 align-items-start">
+  <div class="col-lg-7">
+    <form method="post" enctype="multipart/form-data" class="surface-card p-4">{{ csrf_field() }}
+      <div class="mb-3">
+        <label class="form-label" for="name">Product name</label>
+        <input id="name" class="form-control" name="name" placeholder="e.g. Wireless Headphones"
+               maxlength="100" value="{{ p.name if p }}" required>
+      </div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-sm-4">
+          <label class="form-label" for="price">Price (₹)</label>
+          <input id="price" class="form-control" type="number" step="0.01" min="0.01"
+                 name="price" placeholder="999" value="{{ p.price if p }}" required>
+        </div>
+        <div class="col-sm-4">
+          <label class="form-label" for="stock">Stock quantity</label>
+          <input id="stock" class="form-control" type="number" step="1" min="0" max="10000"
+                 name="stock" placeholder="15" value="{{ p.stock if p else 15 }}" required>
+        </div>
+        <div class="col-sm-4">
+          <label class="form-label" for="category">Category</label>
+          <input id="category" class="form-control" name="category" list="cats"
+                 placeholder="e.g. Electronics" maxlength="50" value="{{ p.category.name if p }}" required>
+          <datalist id="cats">{% for c in categories %}<option value="{{ c.name }}">{% endfor %}</datalist>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" for="image-file">Upload image file (optional)</label>
+        <input id="image-file" class="form-control" type="file" name="image_file" accept=".png,.jpg,.jpeg,.webp,.gif">
+        <div class="form-text">PNG, JPG, WEBP, or GIF up to 5 MB. Overrides the path below when selected.</div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" for="image-input">Or image filename / URL</label>
+        <input id="image-input" class="form-control" name="image"
+               placeholder="e.g. macbook_pro_14.jpg or https://..."
+               maxlength="200" value="{{ p.image if p }}">
+      </div>
+
+      <div class="mb-4">
+        <label class="form-label" for="description">Description</label>
+        <textarea id="description" class="form-control" name="description" rows="4"
+                  placeholder="Describe the product features, material, and quality..." required>{{ p.description if p }}</textarea>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2">
+        <button class="btn btn-brand btn-lg">
+          <i class="bi bi-check-lg"></i> Save product
+        </button>
+        <a class="btn btn-outline-brand btn-lg" href="{{ url_for('admin') }}">Cancel</a>
+      </div>
+    </form>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="surface-card p-4 summary-sticky">
+      <h6 class="fw-bold text-uppercase small text-muted mb-3" style="letter-spacing:0.06em;">Live Image Preview</h6>
+      <div class="hero-img-stage mb-3">
+        <img id="image-preview"
+             src="{{ product_img(p.image) if p else url_for('static', filename='images/default.svg') }}"
+             data-static-base="{{ url_for('static', filename='images/') }}"
+             data-fallback="{{ url_for('static', filename='images/default.svg') }}"
+             alt="Product preview">
+      </div>
+      <p class="small text-muted mb-0">
+        <i class="bi bi-info-circle me-1"></i>
+        Select a file from your computer or enter a filename/URL to preview immediately.
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

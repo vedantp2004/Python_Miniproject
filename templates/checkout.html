@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Checkout — Simple Shop{% endblock %}
+{% block content %}
+<div class="mb-4">
+  <h1 class="h2 fw-bold mb-1">Checkout</h1>
+  <p class="text-muted mb-0">Enter your delivery details to complete your order</p>
+</div>
+
+<div class="row g-4 align-items-start">
+  <div class="col-lg-7">
+    <form method="post" class="surface-card p-4">{{ csrf_field() }}
+      <h5 class="fw-bold mb-3"><i class="bi bi-geo-alt me-2 text-primary"></i>Delivery Address</h5>
+      <div class="mb-4">
+        <label class="form-label" for="address">Full street address, city, state &amp; PIN code</label>
+        <textarea id="address" class="form-control" name="address" rows="4"
+                  placeholder="House/Flat No., Street, Landmark, City, State - PIN Code"
+                  minlength="10" maxlength="300" required></textarea>
+        <div class="form-text">Between 10 and 300 characters.</div>
+      </div>
+
+      <h5 class="fw-bold mb-3"><i class="bi bi-wallet2 me-2 text-primary"></i>Payment Method</h5>
+      <div class="p-3 rounded-3 border bg-light d-flex align-items-center gap-3 mb-4">
+        <i class="bi bi-cash-coin fs-3 text-success"></i>
+        <div>
+          <strong class="d-block">Cash on Delivery</strong>
+          <small class="text-muted">Pay safely in cash or UPI when your order arrives at your doorstep.</small>
+        </div>
+        <span class="status-pill ms-auto"><i class="bi bi-check-lg"></i> Selected</span>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2">
+        <button class="btn btn-brand btn-lg flex-grow-1">
+          <i class="bi bi-bag-check"></i> Place order · {{ cart.total()|inr }}
+        </button>
+        <a class="btn btn-outline-brand btn-lg" href="{{ url_for('cart') }}">Back</a>
+      </div>
+    </form>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="surface-card p-4 summary-sticky">
+      <h5 class="fw-bold mb-3">Order Summary ({{ cart_count }})</h5>
+      <div class="vstack gap-3 mb-3">
+        {% for i in cart.items %}
+        <div class="d-flex align-items-center gap-3">
+          <img class="admin-thumb" src="{{ product_img(i.product.image) }}" alt="{{ i.product.name }}"
+               onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/default.svg') }}'">
+          <div class="flex-grow-1 min-w-0">
+            <div class="fw-semibold text-truncate small">{{ i.product.name }}</div>
+            <div class="text-muted small">Qty: {{ i.quantity }} × {{ i.product.price|inr }}</div>
+          </div>
+          <div class="fw-bold small price-num">{{ (i.product.price * i.quantity)|inr }}</div>
+        </div>
+        {% endfor %}
+      </div>
+      <hr>
+      <div class="d-flex justify-content-between small mb-2">
+        <span class="text-muted">Delivery</span>
+        <span class="text-success fw-semibold">Free</span>
+      </div>
+      <div class="d-flex justify-content-between align-items-baseline">
+        <span class="fw-bold">Total Payable</span>
+        <span class="fs-4 fw-bold price-num">{{ cart.total()|inr }}</span>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

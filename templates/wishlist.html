@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}My Wishlist — Simple Shop{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-4">
+  <div>
+    <h1 class="h2 fw-bold mb-1">My Wishlist</h1>
+    <p class="text-muted mb-0">Items you've saved for later</p>
+  </div>
+  <span class="cat-badge">{{ items|length }} saved</span>
+</div>
+
+{% if items %}
+<div class="row g-3 g-md-4">
+  {% for w in items %}
+  {% set p = w.product %}
+  <div class="col-sm-6 col-lg-3">
+    <article class="product-card h-100">
+      <div class="product-media-wrap">
+        <a class="product-media" href="{{ url_for('product_detail', product_id=p.id) }}">
+          <img src="{{ product_img(p.image) }}" alt="{{ p.name }}" loading="lazy"
+               onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/default.svg') }}'">
+        </a>
+        <span class="cat-pill">{{ p.category.name }}</span>
+        <form method="post" action="{{ url_for('toggle_wishlist', product_id=p.id) }}" class="wish-form">{{ csrf_field() }}
+          <button class="wish-btn saved" title="Remove from wishlist" aria-label="Remove {{ p.name }}">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </form>
+        {% if p.stock <= 0 %}
+          <span class="stock-overlay stock-out">Out of stock</span>
+        {% elif p.stock <= 5 %}
+          <span class="stock-overlay stock-low">Only {{ p.stock }} left</span>
+        {% endif %}
+      </div>
+      <div class="product-body">
+        <a class="product-title text-truncate" href="{{ url_for('product_detail', product_id=p.id) }}">{{ p.name }}</a>
+        <div class="product-price price-num mb-3">{{ p.price|inr }}</div>
+        <div class="mt-auto d-grid gap-2">
+          {% if p.stock > 0 %}
+            <form method="post" action="{{ url_for('add_to_cart', product_id=p.id) }}">{{ csrf_field() }}
+              <button class="btn btn-brand btn-sm w-100"><i class="bi bi-bag-plus"></i> Move to cart</button>
+            </form>
+          {% else %}
+            <button class="btn btn-secondary btn-sm w-100" disabled>Out of stock</button>
+          {% endif %}
+        </div>
+      </div>
+    </article>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <div class="empty-icon"><i class="bi bi-heart"></i></div>
+  <h4 class="fw-bold mb-1">Your wishlist is empty</h4>
+  <p class="text-muted mb-4">Tap the heart icon on any product to save it for later.</p>
+  <a class="btn btn-brand btn-lg" href="{{ url_for('products') }}"><i class="bi bi-grid"></i> Browse products</a>
+</div>
+{% endif %}
+{% endblock %}

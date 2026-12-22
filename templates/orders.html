@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} — Simple Shop{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-4 no-print">
+  <div>
+    <h1 class="h2 fw-bold mb-1">{{ title }}</h1>
+    <p class="text-muted mb-0">
+      {% if orders %}{{ orders|length }} order{{ '' if orders|length == 1 else 's' }} found{% else %}Track all purchases here{% endif %}
+    </p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    {% if is_single and orders %}
+      <button type="button" class="btn btn-sm btn-outline-brand" onclick="window.print()">
+        <i class="bi bi-printer"></i> Print invoice
+      </button>
+    {% endif %}
+    <a class="btn btn-sm btn-outline-brand" href="{{ url_for('admin_orders') if is_admin_view else url_for('products') }}">
+      <i class="bi {{ 'bi-receipt' if is_admin_view else 'bi-bag' }}"></i> {{ 'All orders' if is_admin_view else 'Continue shopping' }}
+    </a>
+  </div>
+</div>
+
+{% set steps = ["Pending", "Packed", "Shipped", "Delivered"] %}
+{% set status_classes = {
+  "Pending": "status-pending",
+  "Packed": "status-packed",
+  "Shipped": "status-shipped",
+  "Delivered": "status-delivered",
+  "Cancelled": "status-cancelled"
+} %}
+
+{% for o in orders %}
+{% set step_idx = steps.index(o.status) if o.status in steps else -1 %}
+<div class="surface-card overflow-hidden mb-4 invoice-card">
+  <!-- Print-only header -->
+  <div class="d-none d-print-block p-4 pb-0">
+    <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-2">
+      <strong class="fs-4">Simple Shop — Order Invoice</strong>
+      <span class="text-muted">Order #{{ o.id }}</span>
+    </div>
+  </div>
+
+  <div class="p-3 p-md-4 bg-light border-bottom d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div>
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+        <a class="h5 fw-bold mb-0 text-dark" href="{{ url_for('order_detail', order_id=o.id) }}">Order #{{ o.id }}</a>
+        <span class="status-pill {{ status_classes.get(o.status, 'status-pending') }}">
+          {% if o.status == 'Cancelled' %}<i class="bi bi-x-circle-fill"></i>
+          {% elif o.status == 'Delivered' %}<i class="bi bi-check-circle-fill"></i>
+          {% elif o.status == 'Shipped' %}<i class="bi bi-truck"></i>
+          {% else %}<i class="bi bi-clock-fill"></i>{% endif %}
+          {{ o.status }}
+        </span>
+      </div>
+      <div class="small text-muted">
+        <i class="bi bi-calendar3 me-1"></i>{{ o.created_at.strftime("%d %b %Y, %I:%M %p") }}
+        <span class="mx-2">·</span>
+        <i class="bi bi-person me-1"></i>{{ o.user.name }} ({{ o.user.email }})
+      </div>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center gap-3">
+      {% if is_admin_view %}
+        <form method="post" action="{{ url_for('update_order_status', order_id=o.id) }}" class="d-flex align-items-center gap-2 no-print">{{ csrf_field() }}
+          <select name="status" class="form-select form-select-sm" style="width: auto;" aria-label="Order status">
+            {% for st in ORDER_STATUSES %}
+              <option value="{{ st }}" {% if st == o.status %}selected{% endif %}>{{ st }}</option>
+            {% endfor %}
+          </select>
+          <button class="btn btn-sm btn-brand">Update</button>
+        </form>
+      {% elif o.status == 'Pending' %}
+        <form method="post" action="{{ url_for('cancel_order', order_id=o.id) }}" class="no-print"
+              onsubmit="return confirm('Cancel Order #{{ o.id }}? Stock will be restored.')">{{ csrf_field() }}
+          <button class="btn btn-sm btn-ghost-danger"><i class="bi bi-x-circle"></i> Cancel order</button>
+        </form>
+      {% endif %}
+
+      <div class="text-md-end">
+        <div class="small text-muted">Order Total</div>
+        <div class="fs-5 fw-bold price-num">{{ o.total|inr }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="p-3 p-md-4">
+    {% if o.status != 'Cancelled' %}
+    <div class="order-tracker mb-4 no-print">
+      {% for st in steps %}
+      <div class="tracker-step {{ 'done' if loop.index0 <= step_idx }} {{ 'current' if loop.index0 == step_idx }}">
+        <div class="tracker-dot">
+          {% if loop.index0 < step_idx %}<i class="bi bi-check-lg"></i>{% else %}{{ loop.index }}{% endif %}
+        </div>
+        <span>{{ st }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="table-responsive mb-3">
+      <table class="table table-sm align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th class="text-center">Qty</th>
+            <th class="text-end">Unit Price</th>
+            <th class="text-end">Subtotal</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for i in o.items %}
+          <tr>
+            <td>
+              <div class="d-flex align-items-center gap-3">
+                {% if i.product %}
+                  <img class="admin-thumb no-print" src="{{ product_img(i.product.image) }}" alt="{{ i.name }}"
+                       onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/default.svg') }}'">
+                {% endif %}
+                <span class="fw-semibold">{{ i.name }}</span>
+              </div>
+            </td>
+            <td class="text-center">{{ i.quantity }}</td>
+            <td class="text-end price-num">{{ i.price|inr }}</td>
+            <td class="text-end fw-semibold price-num">{{ (i.price * i.quantity)|inr }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="p-3 rounded-3 bg-light small d-flex flex-wrap gap-3 justify-content-between align-items-center">
+      <div>
+        <strong class="text-dark"><i class="bi bi-geo-alt me-1 text-primary"></i>Deliver to:</strong>
+        <span class="text-secondary">{{ o.address }}</span>
+      </div>
+      <span class="text-muted"><i class="bi bi-cash-coin me-1"></i>Cash on delivery</span>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="empty-state">
+  <div class="empty-icon"><i class="bi bi-box-seam"></i></div>
+  <h4 class="fw-bold mb-1">No orders yet</h4>
+  <p class="text-muted mb-4">When you place an order, it will appear here with full tracking details.</p>
+  <a class="btn btn-brand btn-lg" href="{{ url_for('products') }}">Start shopping</a>
+</div>
+{% endfor %}
+{% endblock %}

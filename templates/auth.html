@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{{ "Register" if register else "Log in" }} — Simple Shop{% endblock %}
+{% block content %}
+<div class="py-3 py-md-4">
+  <div class="auth-card mx-auto">
+    <div class="text-center mb-4">
+      <span class="brand-icon mx-auto mb-3" style="width:46px;height:46px;font-size:1.3rem;">
+        <i class="bi bi-bag-check-fill"></i>
+      </span>
+      <h1 class="h4 fw-bold mb-1">{{ "Create your account" if register else "Welcome back" }}</h1>
+      <p class="small text-muted mb-0">
+        {{ "Sign up to save your cart and track orders" if register else "Log in to manage your cart and orders" }}
+      </p>
+    </div>
+
+    <div class="auth-tabs">
+      <a class="{{ 'active' if not register }}" href="{{ url_for('login') }}">Log in</a>
+      <a class="{{ 'active' if register }}" href="{{ url_for('register') }}">Register</a>
+    </div>
+
+    <form method="post">{{ csrf_field() }}
+      {% if register %}
+      <div class="mb-3">
+        <label class="form-label" for="name">Full name</label>
+        <input id="name" class="form-control" name="name" placeholder="Your name" maxlength="80" required>
+      </div>
+      {% endif %}
+      <div class="mb-3">
+        <label class="form-label" for="email">Email address</label>
+        <input id="email" class="form-control" type="email" name="email" placeholder="you@example.com" required>
+      </div>
+      <div class="mb-4">
+        <label class="form-label" for="password">Password</label>
+        <input id="password" class="form-control" type="password" name="password" placeholder="At least 6 characters" minlength="6" required>
+      </div>
+      <button class="btn btn-brand btn-lg w-100">
+        {{ "Create account" if register else "Log in" }} <i class="bi bi-arrow-right"></i>
+      </button>
+    </form>
+
+    <p class="small text-muted text-center mt-4 mb-0">
+      {% if register %}
+        Already have an account? <a class="fw-semibold" href="{{ url_for('login') }}">Log in</a>
+      {% else %}
+        New to Simple Shop? <a class="fw-semibold" href="{{ url_for('register') }}">Create an account</a>
+      {% endif %}
+    </p>
+  </div>
+</div>
+{% endblock %}

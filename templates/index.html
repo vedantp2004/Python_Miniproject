@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block content %}
+{% set hero_items = featured if featured else products[:3] %}
+{% if hero_items %}
+<div id="slides" class="carousel slide hero-shell mb-4" data-bs-ride="carousel" data-bs-interval="5000">
+  <div class="carousel-indicators">
+    {% for p in hero_items %}
+      <button type="button" data-bs-target="#slides" data-bs-slide-to="{{ loop.index0 }}"
+              class="{{ 'active' if loop.first }}" aria-label="Slide {{ loop.index }}"></button>
+    {% endfor %}
+  </div>
+  <div class="carousel-inner">
+  {% for p in hero_items %}
+    <div class="carousel-item {{ 'active' if loop.first }}">
+      <div class="row align-items-center g-0">
+        <div class="col-md-6 hero-slide-content">
+          <span class="hero-eyebrow"><i class="bi bi-stars"></i> Featured · {{ p.category.name }}</span>
+          <h1 class="hero-title">{{ p.name }}</h1>
+          <p class="hero-desc">{{ p.description|truncate(120) }}</p>
+          <div class="hero-price price-num">{{ p.price|inr }}</div>
+          <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-brand btn-lg" href="{{ url_for('product_detail', product_id=p.id) }}">
+              Shop now <i class="bi bi-arrow-right"></i>
+            </a>
+            <a class="btn btn-soft btn-lg" href="{{ url_for('products') }}">Browse all</a>
+          </div>
+        </div>
+        <div class="col-md-6 p-3 p-md-4 pe-md-5">
+          <a href="{{ url_for('product_detail', product_id=p.id) }}" class="hero-img-stage">
+            <img src="{{ product_img(p.image) }}" alt="{{ p.name }}"
+                 onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/default.svg') }}'">
+          </a>
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+  </div>
+  <button class="carousel-control-prev" type="button" data-bs-target="#slides" data-bs-slide="prev" aria-label="Previous">
+    <i class="bi bi-chevron-left fs-5"></i>
+  </button>
+  <button class="carousel-control-next" type="button" data-bs-target="#slides" data-bs-slide="next" aria-label="Next">
+    <i class="bi bi-chevron-right fs-5"></i>
+  </button>
+</div>
+{% endif %}
+
+<!-- Browse by Category -->
+{% if categories %}
+{% set cat_icons = {'Electronics': 'bi-laptop', 'Home': 'bi-house-heart', 'Lifestyle': 'bi-bag-heart', 'Grocery': 'bi-basket2'} %}
+<section class="mb-5">
+  <div class="section-head">
+    <div>
+      <h2>Shop by Category</h2>
+      <p>Find essentials curated across every room and routine</p>
+    </div>
+  </div>
+  <div class="row g-3">
+    {% for c in categories %}
+    <div class="col-6 col-lg-3">
+      <a href="{{ url_for('products', category=c.id) }}" class="cat-card">
+        <span class="cat-icon"><i class="bi {{ cat_icons.get(c.name, 'bi-grid') }}"></i></span>
+        <div>
+          <h6>{{ c.name }}</h6>
+          <small>{{ c.products|length }} item{{ '' if c.products|length == 1 else 's' }}</small>
+        </div>
+      </a>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<!-- Product Grid -->
+<section class="mb-5">
+  <div class="section-head">
+    <div>
+      <h2>New Arrivals</h2>
+      <p>Fresh picks added to our catalog</p>
+    </div>
+    <a class="btn btn-outline-brand btn-sm" href="{{ url_for('products') }}">
+      View all <i class="bi bi-arrow-right"></i>
+    </a>
+  </div>
+  {% include "_cards.html" %}
+</section>
+
+<!-- Bottom Promo Banner -->
+<section class="promo-banner d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+  <div>
+    <h3>Everyday quality, fair prices.</h3>
+    <p>Create an account in seconds to save your cart and track your orders.</p>
+  </div>
+  <div class="flex-shrink-0">
+    {% if g.user %}
+      <a class="btn btn-accent btn-lg" href="{{ url_for('products') }}">Explore catalog <i class="bi bi-arrow-right"></i></a>
+    {% else %}
+      <a class="btn btn-accent btn-lg" href="{{ url_for('register') }}">Get started <i class="bi bi-arrow-right"></i></a>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
