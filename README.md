@@ -57,19 +57,3 @@ Change the secret key and sample passwords before any real use.
 ## Future scope
 Payment gateway, stock management, order tracking, reviews, image upload, email receipts, deployment.
 
-## Viva questions
-1. What is Flask? A lightweight Python web framework.
-2. What is a route? A URL linked to a Python function.
-3. What is an ORM? A tool that maps classes to tables, so we query with Python.
-4. Why SQLite? It is a single file and needs no server.
-5. What is a primary key? A column that uniquely identifies a row.
-6. What is a foreign key? A column that refers to another table's primary key.
-7. Name a one-to-many relationship here. One category has many products.
-8. What is password hashing? Storing a one-way transformation instead of the password.
-9. What is a session? Data kept between requests for one user; Flask stores it in a signed cookie.
-10. GET vs POST? GET fetches a page; POST sends data that changes something.
-11. What is Jinja2? Flask's template engine.
-12. What is CSRF and how is it prevented? A forged request from another site; we check a hidden token.
-13. Why copy the price into OrderItems? So old orders keep the price paid.
-14. What does login_required do? A decorator that blocks visitors who are not logged in.
-15. What is CRUD? Create, read, update and delete.
