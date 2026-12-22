@@ -1,59 +1,81 @@
 # Simple E-Commerce Shopping Website Using Python Flask
 
-## Run (Python 3.10+)
-    python -m venv venv
-    venv\Scripts\activate          (Windows)
-    source venv/bin/activate       (macOS/Linux)
-    pip install -r requirements.txt
-    python app.py
-Open http://127.0.0.1:5000
+## Project Overview
+Simple Shop is a web-based E-Commerce application developed using Python Flask and SQLite. It allows customers to browse products, search and filter items, add products to their shopping cart, and place orders. An admin panel provides product and order management functionality.
 
-The database `ecommerce.db` and sample data are created on first run (or run `python seed.py`).
-To reset, stop the app, delete `ecommerce.db` and run again.
+## Tech Stack
+- **Backend:** Python, Flask
+- **Frontend:** HTML, CSS, Bootstrap, Jinja2
+- **Database:** SQLite
+- **ORM:** SQLAlchemy
+- **Authentication:** Flask Sessions and Password Hashing
 
-## Sample logins
+## Features
+- User Registration and Login
+- Product Listing and Search
+- Product Category Filtering
+- Shopping Cart Management
+- Order Placement and Checkout
+- Order History
+- Admin Dashboard
+- Product Add, Update and Delete
+- Customer Order Management
+
+## Project Structure
+```text
+ecommerce/
+│
+├── app.py
+├── config.py
+├── models.py
+├── seed.py
+├── requirements.txt
+├── README.md
+│
+├── templates/
+│   └── HTML templates
+│
+├── static/
+│   └── CSS and images
+│
+└── ecommerce.db
+```
+
+
+## Sample Login Credentials
+
 | Role | Email | Password |
 |---|---|---|
 | Admin | admin@shop.com | admin123 |
 | User | user@shop.com | user123 |
 
-## Structure
-    app.py      routes and logic        config.py   settings
-    models.py   7 database tables       seed.py     sample data
-    templates/  HTML pages              static/     CSS and images
+## Database Design
 
-## Database
-Users 1-1 Cart 1-many CartItems many-1 Products; Categories 1-many Products;
-Users 1-many Orders 1-many OrderItems many-1 Products.
+The application uses SQLite with SQLAlchemy to manage the following entities:
 
-## Testing each module
-1. Register: create an account; repeat the email to see the error.
-2. Login/Logout: log in as the user; try a wrong password.
-3. Products: search "mac", filter by Home, open a product.
-4. Cart: add, change quantity (check total), remove.
-5. Orders: checkout with an address, check confirmation and Orders page.
-6. Admin: add, edit, delete a product; view Customer orders. A normal user opening /admin gets 403.
+- Users
+- Products
+- Categories
+- Cart
+- Cart Items
+- Orders
+- Order Items
 
-## Abstract
-Simple Shop is a web-based shopping application built with Flask and SQLite. Customers can register,
-search and filter products, manage a cart and place orders. An administrator manages products and views
-orders. It demonstrates authentication, CRUD operations and relational database design.
+## Application Workflow
 
-## Problem statement
-Small shops often record products and orders by hand, which is slow and error-prone. A simple website is
-needed so customers can browse and order online and the owner can manage everything in one place.
+1. Users register and log in.
+2. Browse, search and filter available products.
+3. Add products to the shopping cart.
+4. Update quantities or remove items.
+5. Place orders through checkout.
+6. Admin manages products and customer orders.
 
-## Presentation explanation
-1. The browser sends a request to a Flask route.
-2. The route reads or changes data through SQLAlchemy.
-3. A Jinja template turns the data into a Bootstrap page.
-4. The session remembers who is logged in; passwords are stored only as hashes.
-Demo order: register, search, cart, checkout, then admin.
-
-## Limitations
-No online payment, stock tracking, order status, email, image upload or pagination. Development server only.
-Change the secret key and sample passwords before any real use.
-
-## Future scope
-Payment gateway, stock management, order tracking, reviews, image upload, email receipts, deployment.
+## Future Enhancements
+- Online Payment Gateway Integration
+- Inventory and Stock Management
+- Order Tracking
+- Product Reviews and Ratings
+- Email Notifications
+- Product Image Upload
+- Cloud Deployment
 
