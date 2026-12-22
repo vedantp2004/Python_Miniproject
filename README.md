@@ -5,7 +5,7 @@ Simple Shop is a web-based E-Commerce application developed using Python Flask a
 
 ## Tech Stack
 - **Backend:** Python, Flask
-- **Frontend:** HTML, CSS, Bootstrap, Jinja2
+- **Frontend:** HTML, CSS, Bootstrap
 - **Database:** SQLite
 - **ORM:** SQLAlchemy
 - **Authentication:** Flask Sessions and Password Hashing
